@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medication Plan - RetinaAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%), 
+                        url('/static/bgr.jpg') center/cover no-repeat;
+            background-blend-mode: overlay;
+            filter: blur(3px);
+            z-index: -1;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: #667eea !important;
+            font-size: 1.5rem;
+        }
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1000px;
+            width: 100%;
+            margin: 80px auto 20px;
+            text-align: center;
+            min-height: auto;
+        }
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        .step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .step.completed {
+            color: #28a745;
+        }
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ccc;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+        .step.active .step-number {
+            background: #667eea;
+        }
+        .step.completed .step-number {
+            background: #28a745;
+        }
+        .header-section {
+            margin-bottom: 40px;
+        }
+        .header-section h2 {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .header-section p {
+            color: #666;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .diagnosis-summary {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+        .diagnosis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .diagnosis-item {
+            text-align: center;
+        }
+        .diagnosis-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .diagnosis-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .diagnosis-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .severity-badge {
+            font-size: 1.4rem;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-block;
+            margin: 15px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .severity-0 { background: linear-gradient(45deg, #28a745, #20c997); color: white; }
+        .severity-1 { background: linear-gradient(45deg, #ffc107, #fd7e14); color: white; }
+        .severity-2 { background: linear-gradient(45deg, #fd7e14, #dc3545); color: white; }
+        .severity-3 { background: linear-gradient(45deg, #dc3545, #e83e8c); color: white; }
+        .severity-4 { background: linear-gradient(45deg, #e83e8c, #6f42c1); color: white; }
+        
+        .medication-section {
+            margin-bottom: 40px;
+        }
+        .medication-card {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .medication-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .medication-card h4 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .medication-icon {
+            font-size: 2rem;
+            color: #667eea;
+        }
+        .medication-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            white-space: pre-wrap;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            font-size: 1rem;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+        
+        .follow-up-section {
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #28a745;
+        }
+        .follow-up-section h4 {
+            color: #155724;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .follow-up-content {
+            color: #155724;
+            line-height: 1.6;
+        }
+        
+        .action-buttons {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .new-analysis-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .new-analysis-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+        .back-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .download-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.6);
+            color: white;
+        }
+        
+        .emergency-alert {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 5px solid #dc3545;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.2);
+        }
+        .emergency-alert h4 {
+            color: #721c24;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .emergency-alert p {
+            color: #721c24;
+            margin: 0;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 25px;
+                margin: 100px 20px 20px;
+            }
+            .diagnosis-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .severity-badge {
+                font-size: 1.2rem;
+                padding: 12px 25px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .new-analysis-btn, .back-btn, .download-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye"></i> SmartRetina
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <span>Upload Image</span>
+            </div>
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <span>Prediction</span>
+            </div>
+            <div class="step active">
+                <div class="step-number">3</div>
+                <span>Medication</span>
+            </div>
+        </div>
+
+        <div class="header-section">
+            <h2><i class="fas fa-prescription"></i> Personalized Treatment Plan</h2>
+            <p>Evidence-based medication recommendations based on your diagnosis</p>
+        </div>
+        
+        <div class="diagnosis-summary">
+            <h4><i class="fas fa-stethoscope"></i> Your Diagnosis Summary</h4>
+            <div class="diagnosis-grid">
+                <div class="diagnosis-item">
+                    <div class="diagnosis-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="diagnosis-value" id="severityText">-</div>
+                    <div class="diagnosis-label">Severity Level</div>
+                </div>
+                <div class="diagnosis-item">
+                    <div class="diagnosis-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="diagnosis-value" id="confidenceText">-</div>
+                    <div class="diagnosis-label">Confidence</div>
+                </div>
+                <div class="diagnosis-item">
+                    <div class="diagnosis-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="diagnosis-value" id="followUpText">-</div>
+                    <div class="diagnosis-label">Next Check-up</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="emergencySection" style="display: none;">
+            <div class="emergency-alert">
+                <h4><i class="fas fa-exclamation-triangle"></i> Immediate Medical Attention Required</h4>
+                <p>Your condition requires urgent consultation with an ophthalmologist. Please seek medical care immediately.</p>
+            </div>
+        </div>
+        
+        <div class="medication-section">
+            <div class="medication-card">
+                <h4>
+                    <div class="medication-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    Recommended Medications
+                </h4>
+                <div id="medicationContent" class="medication-content">
+                    <!-- Medication content will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="follow-up-section">
+                <h4><i class="fas fa-calendar-alt"></i> Follow-up Care</h4>
+                <div class="follow-up-content">
+                    <strong>Important:</strong> This medication plan should be discussed with your healthcare provider. Regular monitoring and follow-up appointments are essential for managing diabetic retinopathy effectively.
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/" class="new-analysis-btn">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+            <a href="/prediction" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Results
+            </a>
+            <button onclick="downloadReport()" class="download-btn">
+                <i class="fas fa-download"></i> Download Report
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get results from sessionStorage
+        const resultData = JSON.parse(sessionStorage.getItem('predictionResult'));
+        
+        if (!resultData) {
+            // If no results, redirect to upload
+            window.location.href = '/upload';
+        } else {
+            // Display results
+            displayMedicationResults(resultData);
+        }
+        
+        function displayMedicationResults(result) {
+            try {
+                // Display diagnosis summary
+                const severityLevel = result.severity_level;
+                const severityText = result.severity;
+                
+                document.getElementById('severityText').textContent = severityText;
+                document.getElementById('confidenceText').textContent = result.confidence;
+                
+                // Set follow-up based on severity
+                const followUpTexts = ['Annual', '6 months', '3-4 months', '1-2 months', 'Immediate'];
+                document.getElementById('followUpText').textContent = followUpTexts[severityLevel];
+                
+                // Show emergency alert for severe cases
+                if (severityLevel >= 3) {
+                    document.getElementById('emergencySection').style.display = 'block';
+                }
+                
+                // Display medication recommendations
+                const medicationContent = document.getElementById('medicationContent');
+                medicationContent.textContent = result.medication;
+            } catch (error) {
+                console.error('Error displaying medication results:', error);
+            }
+        }
+        
+        function downloadReport() {
+            // Create a simple text report
+            const resultData = JSON.parse(sessionStorage.getItem('predictionResult'));
+            if (resultData) {
+                const report = `
+RETINAAI - Diabetic Retinopathy Report
+========================================
+Date: ${new Date().toLocaleDateString()}
+Severity Level: ${resultData.severity}
+Confidence: ${resultData.confidence}
+
+MEDICATION RECOMMENDATIONS:
+${resultData.medication}
+
+IMPORTANT: This report is for informational purposes only.
+Please consult with your healthcare provider for personalized medical advice.
+                `;
+                
+                const blob = new Blob([report], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'retinai-report.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+        }
+    </script>
+</body>
+</html>

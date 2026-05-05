@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - RetinaAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%), 
+                        url('/static/bgr.jpg') center/cover no-repeat;
+            background-blend-mode: overlay;
+            filter: blur(3px);
+            z-index: -1;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: #667eea !important;
+            font-size: 1.5rem;
+        }
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            margin: 80px auto 20px;
+            text-align: center;
+            min-height: auto;
+        }
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        .step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .step.completed {
+            color: #28a745;
+        }
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ccc;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+        .step.active .step-number {
+            background: #667eea;
+        }
+        .step.completed .step-number {
+            background: #28a745;
+        }
+        .header-section {
+            margin-bottom: 30px;
+        }
+        .header-section h2 {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        .header-section p {
+            color: #666;
+            font-size: 1rem;
+            margin: 0;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .result-card h4 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .result-image {
+            width: 100%;
+            border-radius: 10px;
+            max-height: 250px;
+            object-fit: cover;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        .severity-display {
+            text-align: center;
+            padding: 20px;
+        }
+        .severity-badge {
+            font-size: 1.6rem;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-block;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .severity-0 { background: linear-gradient(45deg, #28a745, #20c997); color: white; }
+        .severity-1 { background: linear-gradient(45deg, #ffc107, #fd7e14); color: white; }
+        .severity-2 { background: linear-gradient(45deg, #fd7e14, #dc3545); color: white; }
+        .severity-3 { background: linear-gradient(45deg, #dc3545, #e83e8c); color: white; }
+        .severity-4 { background: linear-gradient(45deg, #e83e8c, #6f42c1); color: white; }
+        
+        .confidence-display {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .confidence-bar {
+            height: 25px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            position: relative;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .confidence-indicator {
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: #333;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        .confidence-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .severity-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .medication-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .medication-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.6);
+            color: white;
+        }
+        .new-analysis-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .new-analysis-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 25px;
+                margin: 100px 20px 20px;
+            }
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .severity-badge {
+                font-size: 1.3rem;
+                padding: 15px 25px;
+            }
+            .severity-icon {
+                font-size: 48px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .medication-btn, .new-analysis-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye"></i> SmartRetina
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <span>Upload Image</span>
+            </div>
+            <div class="step active">
+                <div class="step-number">2</div>
+                <span>Prediction</span>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <span>Medication</span>
+            </div>
+        </div>
+
+        <div class="header-section">
+            <h2><i class="fas fa-clipboard-check"></i> Severity Assessment Results</h2>
+            <p>AI-powered analysis of your retinal fundus image</p>
+        </div>
+        
+        <div class="results-grid">
+            <div class="result-card">
+                <h4><i class="fas fa-image"></i> Uploaded Image</h4>
+                <img id="resultImage" class="result-image" alt="Uploaded fundus image">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="imageSize">512x512</div>
+                        <div class="stat-label">Image Size</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="processTime">2.3s</div>
+                        <div class="stat-label">Process Time</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h4><i class="fas fa-diagnoses"></i> Severity Assessment</h4>
+                <div class="severity-display">
+                    <div id="severityIcon" class="severity-icon"></div>
+                    <div id="severityBadge" class="severity-badge"></div>
+                    <div class="confidence-display">
+                        <h6><i class="fas fa-chart-line"></i> Confidence Level</h6>
+                        <div class="confidence-bar">
+                            <div id="confidenceIndicator" class="confidence-indicator"></div>
+                        </div>
+                        <div class="confidence-text" id="confidenceText"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/medication" class="medication-btn">
+                <i class="fas fa-pills"></i> View Medication Plan
+            </a>
+            <a href="/upload" class="new-analysis-btn">
+                <i class="fas fa-redo"></i> New Analysis
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get results from sessionStorage
+        const resultData = JSON.parse(sessionStorage.getItem('predictionResult'));
+        
+        if (!resultData) {
+            // If no results, redirect to upload
+            window.location.href = '/upload';
+        } else {
+            // Display results
+            displayResults(resultData);
+        }
+        
+        function displayResults(result) {
+            try {
+                // Display image
+                document.getElementById('resultImage').src = 'data:image/png;base64,' + result.image_data;
+                
+                // Display severity
+                const severityLevel = result.severity_level;
+                const severityText = result.severity;
+                const severityBadge = document.getElementById('severityBadge');
+                const severityIcon = document.getElementById('severityIcon');
+                
+                severityBadge.textContent = severityText;
+                severityBadge.className = `severity-badge severity-${severityLevel}`;
+                
+                // Set severity icon based on level
+                const icons = ['fa-smile', 'fa-meh', 'fa-frown', 'fa-sad-tear', 'fa-dizzy'];
+                const iconColors = ['#28a745', '#ffc107', '#fd7e14', '#dc3545', '#e83e8c'];
+                severityIcon.innerHTML = `<i class="fas ${icons[severityLevel]}" style="color: ${iconColors[severityLevel]};"></i>`;
+                
+                // Display confidence
+                const confidence = parseFloat(result.confidence);
+                const confidencePercent = confidence * 100;
+                document.getElementById('confidenceText').textContent = result.confidence;
+                document.getElementById('confidenceIndicator').style.left = `${confidencePercent}%`;
+            } catch (error) {
+                console.error('Error displaying results:', error);
+            }
+        }
+    </script>
+</body>
+</html>
